@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "buildGHP": "ng build --base-href /dostaffkin/",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

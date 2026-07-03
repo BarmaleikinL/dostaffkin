@@ -26,6 +26,10 @@
             aria-label="Подсказки адресов"
           ></div>
         </div>
+        @if (fromControl.invalid && (fromControl.dirty || fromControl.touched))
+        {
+        <label for="from" class="input-error">Заполните поле Откуда</label>
+        }
 
         <div class="main-field" id="toField">
           <div class="main-pin"></div>
@@ -42,10 +46,13 @@
             aria-label="Подсказки адресов"
           ></div>
         </div>
+        @if (toControl.invalid && (toControl.dirty || toControl.touched)) {
+        <label for="from" class="input-error">Заполните поле Куда</label>
+        }
       </div>
     </div>
 
-    <div class="main-package">
+    <div class="main-package" [style.display]="orderId() ? 'none' : null">
       <div class="main-block-title">Размер посылки</div>
 
       <div class="main-sizes">
@@ -77,7 +84,7 @@
       </div>
     </div>
 
-    <div class="main-speed">
+    <div class="main-speed" [style.display]="orderId() ? 'none' : null">
       <div class="main-block-title">Скорость доставки</div>
 
       <div class="main-speeds">
@@ -98,7 +105,10 @@
       </div>
     </div>
 
-    <div class="main-calculate-block">
+    <div
+      class="main-calculate-block"
+      [style.display]="orderId() ? 'none' : null"
+    >
       <button
         id="calc"
         class="button calculate-button"
@@ -170,6 +180,23 @@
                 autocomplete="off"
                 inputmode="tel"
               />
+            </div>
+
+            <div>
+              @if (nameControl.invalid && (nameControl.dirty ||
+              nameControl.touched)) {
+              <label for="customerName" class="input-error"
+                >Заполните имя</label
+              >
+              }
+            </div>
+            <div>
+              @if (phoneControl.invalid && (phoneControl.dirty ||
+              phoneControl.touched)) {
+              <label for="customerName" class="input-error"
+                >Заполните телефон</label
+              >
+              }
             </div>
           </div>
         </div>

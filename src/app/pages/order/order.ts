@@ -1,13 +1,15 @@
-import { Component, signal } from "@angular/core";
+import { Component, effect, signal } from "@angular/core";
 import { Header } from "../../header/header";
 import {
   FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
 import { DELIVERY_SIZES, DELIVERY_SPEEDS } from "./order.config";
 import { UpperCasePipe } from "@angular/common";
+import { DeliveryApi } from "../../services/delivery-api";
 
 declare var ymaps: any;
 
@@ -30,7 +32,10 @@ export class Order {
   public orderId: any = signal(null);
   public calculationResult: any = signal(null);
 
-  constructor(private formBuilder: FormBuilder) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private deliveryApi: DeliveryApi,
+  ) {
     this.routeForm = this.formBuilder.group({
       from: ["", Validators.required],
       to: ["", Validators.required],
@@ -42,6 +47,35 @@ export class Order {
       phone: ["", [Validators.required]],
       comment: [""],
     });
+
+    effect(() => {
+      const controlFrom = this.routeForm.get("from");
+      const controlTo = this.routeForm.get("to");
+
+      if (this.orderId()) {
+        controlFrom?.disable();
+        controlTo?.disable();
+      } else {
+        controlFrom?.enable();
+        controlTo?.enable();
+      }
+    });
+  }
+
+  get fromControl(): FormControl {
+    return this.routeForm.get("from") as FormControl;
+  }
+
+  get toControl(): FormControl {
+    return this.routeForm.get("to") as FormControl;
+  }
+
+  get nameControl(): FormControl {
+    return this.orderForm.get("name") as FormControl;
+  }
+
+  get phoneControl(): FormControl {
+    return this.orderForm.get("phone") as FormControl;
   }
 
   ngOnInit() {
@@ -167,7 +201,13 @@ export class Order {
       createdAt: new Date().toISOString(),
     };
 
-    console.log(payload);
-    this.orderId.set(1);
+    this.deliveryApi.createDelivery(payload).subscribe((response) => {
+      if ("error" in response) {
+        alert(response.error);
+        return;
+      }
+
+      this.orderId.set(response.id);
+    });
   }
 }
